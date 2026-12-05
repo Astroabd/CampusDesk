@@ -1,0 +1,16 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  mongodb:
+    uri: mongodb://localhost:27017/campusdesk_knowledge_test
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+jwt:
+  secret: ${JWT_SECRET}
+
+eureka:
+  client:
+    enabled: false

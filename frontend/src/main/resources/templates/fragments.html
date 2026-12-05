@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>
+   CampusDesk · Support and guides
+  </title>
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}"/>
+<link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+<a aria-label="CampusDesk home" class="brand" th:href="@{/guides}">
+<img alt="CampusDesk" height="46" th:src="@{/images/campusdesk-logo.svg}" width="148"/>
+</a>
+<span class="workspace" th:text="${currentUser == null ? 'Public knowledge base' : (currentUser.support ? 'Support workspace' : 'Learner workspace')}">
+</span>
+<span class="header-name" th:if="${currentUser != null}" th:text="${currentUser.name}">
+</span>
+<a class="header-name" th:href="@{/login}" th:unless="${currentUser != null}">
+    Sign in
+   </a>
+<button aria-controls="workspace-nav" aria-expanded="false" class="btn btn-outline-primary menu-toggle" data-menu-toggle="" type="button">Menu</button></header>
+<aside class="sidebar" id="workspace-nav" th:fragment="sidebar">
+<p class="small-label">
+    WORKSPACE
+   </p>
+<nav aria-label="Main navigation">
+<a th:attr="aria-current=${requestPath != null and requestPath.startsWith('/tickets') ? 'page' : null}" th:classappend="${requestPath != null and requestPath.startsWith('/tickets') ? 'active' : ''}" th:href="@{/tickets}" th:if="${currentUser != null}" th:text="${currentUser.support ? 'Ticket queue' : 'My tickets'}">
+</a>
+<a th:classappend="${requestPath != null and requestPath.startsWith('/manage') ? 'active' : ''}" th:href="@{/manage/guides}" th:if="${currentUser != null and currentUser.support}" th:attr="aria-current=${requestPath != null and requestPath.startsWith('/manage') ? 'page' : null}">
+     Manage guides
+    </a>
+<a th:attr="aria-current=${requestPath != null and requestPath.startsWith('/guides') ? 'page' : null}" th:classappend="${requestPath != null and requestPath.startsWith('/guides') ? 'active' : ''}" th:href="@{/guides}">
+     Guides
+    </a>
+<a th:classappend="${requestPath == '/profile' ? 'active' : ''}" th:href="@{/profile}" th:if="${currentUser != null}" th:attr="aria-current=${requestPath == '/profile' ? 'page' : null}">
+     Profile
+    </a>
+</nav>
+<hr/>
+<form method="post" th:action="@{/logout}" th:if="${currentUser != null}">
+<button class="nav-button" type="submit">
+     Sign out
+    </button>
+</form>
+<div class="visitor-actions" th:if="${currentUser == null}">
+<a th:href="@{/login}">
+     Sign in
+    </a>
+<a th:href="@{/register}">
+     Create account
+    </a>
+</div>
+<p class="small-label" th:text="${currentUser == null ? 'Visitor' : (currentUser.support ? 'Support' : 'Learner')}">
+</p>
+</aside>
+<footer class="site-footer" th:fragment="footer">
+<span>CampusDesk · Student demonstration</span>
+<nav aria-label="Privacy and accessibility">
+<a th:href="@{/privacy}">Privacy (RGPD)</a>
+<a th:href="@{/accessibility}">Accessibility: non-compliant (RGAA, not audited)</a>
+<a th:href="@{/legal}">Legal information</a>
+</nav>
+</footer>
+<input th:fragment="csrf" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+<div th:fragment="flash">
+<div class="notice success" role="status" th:if="${success}" th:text="${success}">
+</div>
+</div>
+<div class="notice danger" data-error-summary="" role="alert" tabindex="-1" th:fragment="formErrors" th:if="${#fields.hasErrors('*')}">
+<h2 class="h5">
+    Check the highlighted fields
+   </h2>
+<ul>
+<li th:each="error : ${#fields.errors('*')}" th:text="${error}">
+</li>
+</ul>
+<a class="btn btn-outline-primary" th:href="${reloadUrl}" th:if="${reloadUrl != null}">Reload record</a></div>
+<span class="status-badge" th:classappend="${#strings.toLowerCase(value.toString())}" th:fragment="badge(value)" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(value.toString(),'_',' ')))}">
+</span>
+<nav aria-label="Pagination" class="pagination-row" th:fragment="pages(page,search,base,status)">
+<span class="muted small" th:text="|Showing ${#lists.isEmpty(page.content) ? 0 : page.page * page.size + 1}–${#lists.isEmpty(page.content) ? 0 : page.page * page.size + #lists.size(page.content)} of ${page.totalElements}|">
+</span>
+<div class="actions">
+<a class="btn btn-outline-primary" th:attr="aria-disabled=${page.page == 0},tabindex=${page.page == 0 ? '-1' : null}" th:classappend="${page.page == 0 ? 'disabled' : ''}" th:href="@{${base}(page=${page.page-1},q=${search.q},category=${search.category},status=${status})}">
+     Previous
+    </a>
+<a class="btn btn-outline-primary" th:attr="aria-disabled=${page.page + 1 &gt;= page.totalPages},tabindex=${page.page + 1 &gt;= page.totalPages ? '-1' : null}" th:classappend="${page.page + 1 &gt;= page.totalPages ? 'disabled' : ''}" th:href="@{${base}(page=${page.page+1},q=${search.q},category=${search.category},status=${status})}">
+     Next
+    </a>
+</div>
+</nav>
+<div th:fragment="dialogs">
+<dialog aria-describedby="confirm-message" aria-labelledby="confirm-title" class="confirm-dialog" id="confirm-dialog">
+<h2 id="confirm-title">Confirm this action?</h2><p id="confirm-message"></p>
+<div class="actions"><button class="btn btn-outline-primary" data-confirm-cancel="" type="button">Cancel</button>
+<button class="btn btn-danger" data-confirm-submit="" type="button">Confirm</button></div>
+</dialog></div></body>
+</html>

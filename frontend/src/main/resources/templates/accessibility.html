@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<article class="panel prose">
+<h1>
+      Accessibility (RGAA)
+     </h1>
+<p>
+      CampusDesk is designed to support keyboard navigation, readable text and understandable forms. Accessibility status: non-compliant, because this student demonstration has not undergone a complete RGAA audit. No conformity percentage is claimed. This page describes implemented measures and remaining verification work; it is not a completed audit report.
+     </p>
+<h2>
+      Implemented measures
+     </h2>
+<ul>
+<li>
+       Skip link, semantic landmarks and a logical heading structure.
+      </li>
+<li>
+       Visible keyboard focus and labelled form controls.
+      </li>
+<li>
+       Errors stated in text and associated with their form controls, not only through colour.
+      </li>
+<li>
+       Status badges include words; actions use descriptive button labels.
+      </li>
+<li>
+       Responsive layouts and locally hosted fonts.
+      </li>
+<li>
+       Guide steps can be reordered using keyboard-operable buttons, without drag-and-drop.
+      </li>
+</ul>
+<h2>
+      Report an accessibility issue
+     </h2>
+<p>
+      If something prevents you from using the demonstration, describe the page and action to the project owner and request an alternative.
+     </p>
+<p th:if="${!#strings.isEmpty(contactEmail)}">
+      Contact:
+      <a th:href="|mailto:${contactEmail}|" th:text="${contactEmail}">
+</a>
+      .
+     </p>
+<p th:if="${#strings.isEmpty(contactEmail)}">
+      During this local demonstration, contact the project owner directly. An operational contact address must be configured before collecting real users’ data.
+     </p>
+<h2>
+      Verification
+     </h2>
+<p>
+      The project includes a manual checklist. Full testing with assistive technologies and a representative RGAA audit remain necessary to establish conformity. Keyboard operation of the confirmation dialog and dynamic guide editor, screen-reader announcements, zoom/reflow, and contrast across every page still require a complete manual review. Automated application tests do not establish RGAA conformity.
+     </p>
+<h2>Using CampusDesk</h2>
+<p>Use Tab and Shift+Tab to move between controls, Enter to follow links or search tickets, and the labelled buttons to operate forms. The first link skips navigation and focuses the main content. The ticket Status and Category filters refresh results when changed; their labels announce this behaviour. No information is conveyed only by a colour.</p>
+<h2>If you cannot obtain an accessible response</h2>
+<p>For a real service subject to French accessibility obligations, after contacting the operator without obtaining a satisfactory answer, you can refer the issue to the <a href="https://www.defenseurdesdroits.fr/">Défenseur des droits</a>.</p>
+<p>
+      Reference:
+      <a href="https://accessibilite.numerique.gouv.fr/">
+       French digital accessibility reference
+      </a>
+      .
+     </p>
+</article>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

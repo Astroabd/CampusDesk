@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<div class="page-heading">
+<div>
+<h1 th:text="${management ? 'Manage guides' : 'Guides'}">
+</h1>
+<p class="page-description" th:text="${management ? 'Prepare and maintain step-by-step solutions.' : 'Find a solution before creating a ticket.'}">
+</p>
+</div>
+<a class="btn btn-primary" th:href="@{/manage/guides/new}" th:if="${management}">
+      + New guide
+     </a>
+</div>
+<form class="filters guide-filters" method="get" th:action="${management} ? @{/manage/guides} : @{/guides}" th:object="${search}">
+<div>
+<label for="q">
+       Search guides
+      </label>
+<input class="form-control" id="q" maxlength="100" placeholder="Search by title" th:errorclass="is-invalid" th:field="*{q}" th:attr="aria-invalid=${#fields.hasErrors('q')},aria-describedby=${#fields.hasErrors('q') ? 'q-error' : null}"/><p class="field-error" id="q-error" th:errors="*{q}" th:if="${#fields.hasErrors('q')}"></p>
+</div>
+<div>
+<label for="category">
+       Category
+      </label>
+<select class="form-select" data-submit-filter="" id="category" th:errorclass="is-invalid" th:field="*{category}" th:attr="aria-invalid=${#fields.hasErrors('category')},aria-describedby=${#fields.hasErrors('category') ? 'category-error' : null}">
+<option value="">
+        All categories
+       </option>
+<option th:each="c : ${categories}" th:text="${c.label}" th:value="${c}">
+</option>
+</select><p class="field-error" id="category-error" th:errors="*{category}" th:if="${#fields.hasErrors('category')}"></p>
+</div>
+<div class="publication-filter" th:if="${management}"><label for="status">Publication status</label><select class="form-select" data-submit-filter="" id="status" th:errorclass="is-invalid" th:field="*{status}" th:attr="aria-invalid=${#fields.hasErrors('status')},aria-describedby=${#fields.hasErrors('status') ? 'status-error' : null}"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select><p class="field-error" id="status-error" th:errors="*{status}" th:if="${#fields.hasErrors('status')}"></p></div><button class="btn btn-outline-primary search-button" type="submit">
+      Search
+     </button>
+</form>
+<div class="panel" th:if="${#lists.isEmpty(page.content)}">
+<h2>
+      No matching guides
+     </h2>
+<p class="muted">
+      Try a different search or clear the filters.
+     </p>
+</div>
+<article class="panel guide-card" th:each="guide : ${page.content}">
+<div class="page-heading mb-3">
+<h2 class="item-title">
+<a th:href="${management} ? @{/manage/guides/{id}(id=${guide.id})} : @{/guides/{id}(id=${guide.id})}" th:text="${guide.title}">
+</a>
+</h2>
+<span th:if="${management}" th:replace="~{fragments :: badge(${guide.status})}">
+</span>
+</div>
+<p th:text="${guide.summary}">
+</p>
+<p class="small muted" th:text="${guide.category.label}">
+</p>
+<a th:href="${management} ? @{/manage/guides/{id}(id=${guide.id})} : @{/guides/{id}(id=${guide.id})}" th:unless="${management}">
+      Read guide →
+     </a>
+<div class="actions mt-3" th:if="${management}">
+<a class="btn btn-outline-primary" th:href="@{/manage/guides/{id}/edit(id=${guide.id})}" th:if="${guide.status.name() == 'DRAFT'}">
+       Edit guide
+      </a>
+<form method="post" th:action="${guide.status.name() == 'DRAFT'} ? @{/manage/guides/{id}/publish(id=${guide.id})} : @{/manage/guides/{id}/unpublish(id=${guide.id})}" th:attr="data-confirm-title=${guide.status.name() == 'PUBLISHED' ? 'Unpublish this guide?' : null},data-confirm-message=${guide.status.name() == 'PUBLISHED' ? 'The guide will return to Draft. Learners will no longer find it in searches or suggestions.' : null},data-confirm-label=${guide.status.name() == 'PUBLISHED' ? 'Unpublish' : null}">
+<input name="version" th:value="${guide.version}" type="hidden"/>
+<button class="btn btn-outline-primary" th:text="${guide.status.name() == 'DRAFT' ? 'Publish' : 'Unpublish'}" type="submit">
+</button>
+</form>
+<details class="delete-confirm" data-confirm-label="Delete guide" data-confirm-message="This will permanently delete this draft guide. Existing tickets will remain unchanged." data-confirm-title="Delete this guide?" th:if="${guide.status.name() == 'DRAFT'}">
+<summary class="btn btn-danger">
+        Delete
+       </summary>
+<p>
+        Permanently delete this draft?
+       </p>
+<form method="post" th:action="@{/manage/guides/{id}/delete(id=${guide.id})}">
+<input name="version" th:value="${guide.version}" type="hidden"/>
+<button class="btn btn-danger" type="submit">
+         Confirm deletion
+        </button>
+</form>
+</details>
+<p class="small muted mb-0" th:if="${guide.status.name() == 'PUBLISHED'}">Unpublish before editing or deleting this guide.</p></div>
+</article>
+<nav th:replace="~{fragments :: pages(${page},${search},${management ? '/manage/guides' : '/guides'},${null})}">
+</nav>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

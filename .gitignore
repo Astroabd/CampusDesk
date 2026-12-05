@@ -1,0 +1,49 @@
+
+# =========================
+# Maven
+# =========================
+target/
+**/target/
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# =========================
+# Java
+# =========================
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# =========================
+# Environment variables & secrets
+# =========================
+.env
+.env.*
+!.env.example
+
+# Local secrets
+*.key
+*.p12
+*.pfx
+secrets/
+
+# =========================
+# Operating system
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Temporary files
+# =========================
+*.tmp
+*.bak
+*~

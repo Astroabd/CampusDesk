@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: frontend-test
+  cloud:
+    config:
+      enabled: false
+  thymeleaf:
+    cache: false
+eureka:
+  client:
+    enabled: false
+server:
+  servlet:
+    session:
+      cookie:
+        name: CAMPUSDESKSESSION
+        http-only: true
+        same-site: lax

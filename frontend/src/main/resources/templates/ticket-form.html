@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<p class="breadcrumb-text">
+<a th:href="@{/tickets}">
+      My tickets
+     </a>
+     /
+     <span th:text="${editing ? 'Edit ticket' : 'New ticket'}">
+</span>
+</p>
+<h1 th:text="${editing ? 'Edit ticket' : 'New ticket'}">
+</h1>
+<p class="page-description" th:text="${editing ? 'You can edit this request while it is open.' : 'Tell us what happened so support can help.'}">
+     Tell us what happened. Do not include passwords or sensitive personal information.
+    </p>
+<form class="panel form-stack" method="post" th:action="${editing} ? @{/tickets/{id}/edit(id=${ticketId})} : @{/tickets}" th:object="${ticketRequest}">
+<input th:field="*{version}" type="hidden"/>
+<div th:replace="~{fragments :: formErrors}">
+</div>
+<div>
+<label for="title">
+       Title *
+      </label>
+<input class="form-control" id="title" maxlength="200" placeholder="Enter title *" required="" th:errorclass="is-invalid" th:field="*{title}" th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby=${#fields.hasErrors('title') ? 'title-error' : null}"/><p class="field-error" id="title-error" th:errors="*{title}" th:if="${#fields.hasErrors('title')}"></p>
+</div>
+<div>
+<label for="category">
+       Category *
+      </label>
+<select class="form-select" id="category" required="" th:errorclass="is-invalid" th:field="*{category}" th:attr="aria-invalid=${#fields.hasErrors('category')},aria-describedby=${#fields.hasErrors('category') ? 'category-error' : null}">
+<option value="">
+        Choose a category
+       </option>
+<option th:each="c : ${categories}" th:text="${c.label}" th:value="${c}">
+</option>
+</select><p class="field-error" id="category-error" th:errors="*{category}" th:if="${#fields.hasErrors('category')}"></p>
+</div>
+<div>
+<label for="description">
+       Description *
+      </label>
+<textarea class="form-control" id="description" maxlength="10000" placeholder="Describe the problem and what you have already tried." required="" rows="7" th:errorclass="is-invalid" th:field="*{description}" th:attr="aria-invalid=${#fields.hasErrors('description')},aria-describedby=${#fields.hasErrors('description') ? 'ticket-privacy description-error' : 'ticket-privacy'}"></textarea><p class="field-error" id="description-error" th:errors="*{description}" th:if="${#fields.hasErrors('description')}"></p>
+<p class="field-help">
+       Describe the problem, what you tried, and what you expected.
+      </p>
+</div>
+<p class="privacy-note" id="ticket-privacy">Support staff can read this request to help resolve your problem. Include only necessary technical details. Never include passwords, health or bank information. <a th:href="@{/privacy}">How we use your data (RGPD)</a>.</p>
+<p class="field-help">* Required fields</p><div class="actions">
+<button class="btn btn-primary" th:text="${editing ? 'Save changes' : 'Create ticket'}" type="submit">
+</button>
+<a class="btn btn-outline-primary" th:href="@{/tickets}">
+       Cancel
+      </a>
+</div>
+</form>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

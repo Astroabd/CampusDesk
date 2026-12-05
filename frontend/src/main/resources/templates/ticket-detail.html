@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<p class="breadcrumb-text">
+<a th:href="@{/tickets}" th:text="${currentUser.support ? 'Ticket queue' : 'My tickets'}">
+</a>
+     /
+     <span th:text="${ticket.reference}">
+</span>
+</p>
+<h1 th:text="${ticket.title}">
+</h1>
+<p class="page-description">
+<span th:text="${ticket.reference}">
+</span>
+     · Created
+     <time th:text="${@displayFormats.date(ticket.createdAt)}">
+</time>
+     UTC
+    </p>
+<div class="meta-line">
+<span th:replace="~{fragments :: badge(${ticket.status})}">
+</span>
+<span th:text="${ticket.category.label}">
+</span>
+</div>
+<div class="detail-columns">
+<section class="panel">
+<h2 class="h3">
+       Description
+      </h2>
+<p class="multiline" th:text="${ticket.description}">
+</p>
+<p class="small muted">
+       Requester:
+       <span th:text="${names[ticket.submittedBy] ?: ticket.submittedBy}">
+</span>
+</p>
+<p class="small muted">
+       Assigned agent:
+       <span th:text="${ticket.assignedTo == null ? 'Not assigned' : (names[ticket.assignedTo] ?: ticket.assignedTo)}">
+</span>
+</p>
+<hr/><div class="notice" th:if="${!currentUser.support and ticket.status.name() == 'IN_PROGRESS'}"><h2 class="h3">Support is working on your request</h2><p>This ticket can no longer be edited or deleted.</p></div>
+<div class="actions" th:if="${!currentUser.support and ticket.status.name() == 'OPEN'}">
+<a class="btn btn-outline-primary" th:href="@{/tickets/{id}/edit(id=${ticket.id})}">
+        Edit ticket
+       </a>
+<details class="delete-confirm" data-confirm-label="Delete ticket" data-confirm-message="This will permanently delete the record and its history. This action cannot be undone." data-confirm-title="Delete this ticket?">
+<summary class="btn btn-danger">
+         Delete ticket
+        </summary>
+<p>
+         This permanently deletes this ticket and its history.
+        </p>
+<form method="post" th:action="@{/tickets/{id}/delete(id=${ticket.id})}">
+<input name="version" th:value="${ticket.version}" type="hidden"/>
+<button class="btn btn-danger" type="submit">
+          Confirm deletion
+         </button>
+</form>
+</details>
+</div>
+<form method="post" th:action="@{/tickets/{id}/take(id=${ticket.id})}" th:if="${currentUser.support and ticket.status.name() == 'OPEN'}">
+<input name="version" th:value="${ticket.version}" type="hidden"/>
+<button class="btn btn-primary" type="submit">
+        Take ticket
+       </button>
+</form>
+<a class="btn btn-primary" th:href="@{/tickets/{id}/resolve(id=${ticket.id})}" th:if="${currentUser.support and ticket.status.name() == 'IN_PROGRESS' and !resolveMode}">
+       Resolve ticket
+      </a>
+<form class="form-stack resolution-form" method="post" th:action="@{/tickets/{id}/resolve(id=${ticket.id})}" th:if="${resolveMode}" th:object="${resolutionRequest}">
+<input th:field="*{version}" type="hidden"/><div th:replace="~{fragments :: formErrors}"></div>
+<div><label for="resolution">Resolution *</label><textarea class="form-control" id="resolution" maxlength="10000" placeholder="Describe the solution for the learner." required="" rows="6" th:errorclass="is-invalid" th:field="*{resolution}" th:attr="aria-invalid=${#fields.hasErrors('resolution')},aria-describedby=${#fields.hasErrors('resolution') ? 'resolution-error' : null}"></textarea><p class="field-error" id="resolution-error" th:errors="*{resolution}" th:if="${#fields.hasErrors('resolution')}"></p></div>
+<div class="actions"><button class="btn btn-primary" type="submit">Resolve ticket</button><a class="btn btn-outline-primary" th:href="@{/tickets/{id}(id=${ticket.id})}">Cancel</a></div>
+</form><section aria-labelledby="resolution-heading" th:if="${ticket.status.name() == 'RESOLVED'}">
+<div class="resolution-panel">
+<h2 class="h3" id="resolution-heading">
+        Resolution
+       </h2>
+<p class="multiline" th:text="${ticket.resolution}">
+</p>
+</div>
+<p class="small muted">
+        Resolved
+        <time th:text="${@displayFormats.date(ticket.resolvedAt)}">
+</time>
+        UTC · Resolution is final.
+       </p>
+</section>
+<h2 class="h3 section-title">
+       History
+      </h2>
+<ol class="history-list">
+<li th:each="event : ${history}">
+<strong th:text="${event.previousStatus == null ? 'Created · Open' : (event.newStatus.name() == 'IN_PROGRESS' ? 'Open → In progress' : 'In progress → Resolved')}">
+</strong>
+<p class="small muted">
+<span th:text="${names[event.performedBy] ?: event.performedBy}">
+</span>
+         ·
+         <time th:text="${@displayFormats.date(event.occurredAt)}">
+</time>
+         UTC
+        </p>
+</li>
+</ol>
+</section>
+<aside class="panel related-guides">
+<h2 class="h3">
+       Related guides
+      </h2>
+<p class="small muted" th:text="|Published guides in ${ticket.category.label}|">
+</p>
+<div class="notice warning" role="status" th:if="${suggestionsUnavailable}">
+       Guide suggestions are unavailable. You can still manage this ticket.
+      </div>
+<ul class="link-list" th:unless="${suggestionsUnavailable}">
+<li th:each="g : ${suggestions}">
+<a th:href="@{/guides/{id}(id=${g.id})}" th:text="|${g.title} →|">
+</a>
+</li>
+<li class="muted small" th:if="${#lists.isEmpty(suggestions)}">No published guides to suggest right now.</li>
+</ul>
+</aside>
+</div>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

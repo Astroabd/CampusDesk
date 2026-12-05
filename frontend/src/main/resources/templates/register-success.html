@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body class="auth-page">
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<a aria-label="CampusDesk home" class="brand" th:href="@{/guides}">
+<img alt="CampusDesk" height="46" th:src="@{/images/campusdesk-logo.svg}" width="148"/>
+</a>
+<main class="auth-layout" id="main" tabindex="-1">
+<section class="welcome">
+<h1>
+     A little help.
+     <br/>
+     A clearer path.
+    </h1>
+<p>
+     Report a problem, follow its progress and find step-by-step guides — all in one place.
+    </p>
+<hr/>
+<ol>
+<li>
+      Tell us what happened
+     </li>
+<li>
+      Follow your request
+     </li>
+<li>
+      Get back to learning
+     </li>
+</ol>
+</section>
+<section class="panel auth-card"><h2>You’re ready to go</h2><p class="muted">Your learner account has been created.</p><a class="btn btn-primary" th:href="@{/login}">Go to sign in</a></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}"></script></body>
+</html>

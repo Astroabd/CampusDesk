@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<div class="page-heading">
+<div>
+<h1 th:text="${currentUser.support ? 'Ticket queue' : 'My tickets'}">
+</h1>
+<p class="page-description" th:text="${currentUser.support ? 'Find a request and help a learner get back on track.' : 'Create a request and follow its progress.'}">
+</p>
+</div>
+<a class="btn btn-primary" th:href="@{/tickets/new}" th:unless="${currentUser.support}">
+      + New ticket
+     </a>
+</div>
+<form class="filters" method="get" th:action="@{/tickets}" th:object="${search}">
+<div>
+<label for="q">
+       Search tickets
+      </label>
+<input class="form-control" id="q" type="search" enterkeyhint="search" maxlength="100" placeholder="Search by title or ID" th:errorclass="is-invalid" th:field="*{q}" th:attr="aria-invalid=${#fields.hasErrors('q')},aria-describedby=${#fields.hasErrors('q') ? 'ticket-filter-help q-error' : 'ticket-filter-help'}"/><p class="field-error" id="q-error" th:errors="*{q}" th:if="${#fields.hasErrors('q')}"></p>
+</div>
+<div>
+<label for="status">
+       Status
+      </label>
+<select class="form-select" data-submit-filter="" aria-describedby="ticket-filter-help" id="status" th:errorclass="is-invalid" th:field="*{status}" th:attr="aria-invalid=${#fields.hasErrors('status')},aria-describedby=${#fields.hasErrors('status') ? 'ticket-filter-help status-error' : 'ticket-filter-help'}">
+<option value="">
+        All statuses
+       </option>
+<option th:each="state : ${statuses}" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(state.toString(),'_',' ')))}" th:value="${state}">
+</option>
+</select><p class="field-error" id="status-error" th:errors="*{status}" th:if="${#fields.hasErrors('status')}"></p>
+</div>
+<div>
+<label for="category">
+       Category
+      </label>
+<select class="form-select" data-submit-filter="" aria-describedby="ticket-filter-help" id="category" th:errorclass="is-invalid" th:field="*{category}" th:attr="aria-invalid=${#fields.hasErrors('category')},aria-describedby=${#fields.hasErrors('category') ? 'ticket-filter-help category-error' : 'ticket-filter-help'}">
+<option value="">
+        All categories
+       </option>
+<option th:each="c : ${categories}" th:text="${c.label}" th:value="${c}">
+</option>
+</select><p class="field-error" id="category-error" th:errors="*{category}" th:if="${#fields.hasErrors('category')}"></p>
+</div>
+
+</form>
+<p class="field-help" id="ticket-filter-help">Press Enter to search. Changing Status or Category refreshes the results.</p>
+<section aria-label="Tickets" class="panel ticket-list">
+<div th:if="${#lists.isEmpty(page.content)}"><h2 class="h3" th:text="${search.q == null and search.status == null and search.category == null ? 'No tickets yet' : 'No matching results'}"></h2>
+<p class="muted">When you need help, create a ticket. You can follow its progress here, or try different filters.</p><a th:href="@{/tickets}">Clear filters</a></div>
+<article class="ticket-row" th:each="ticket : ${page.content}">
+<div>
+<p class="small muted" th:text="${ticket.reference}">
+</p>
+<h2 class="item-title">
+<a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">
+</a>
+</h2>
+<p class="small muted mb-0" th:text="${ticket.category.label}">
+</p>
+<p class="small muted requester" th:if="${currentUser.support}" th:text="|Requester: ${names[ticket.submittedBy] ?: ticket.submittedBy}|"></p></div>
+<div class="ticket-status"><span th:replace="~{fragments :: badge(${ticket.status})}">
+</span><p class="small muted" th:if="${currentUser.support}" th:text="${ticket.assignedTo == null ? 'Unassigned' : (names[ticket.assignedTo] ?: ticket.assignedTo)}"></p></div>
+</article>
+</section>
+<nav th:replace="~{fragments :: pages(${page},${search},'/tickets',${search.status})}">
+</nav>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

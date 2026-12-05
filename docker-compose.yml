@@ -1,0 +1,209 @@
+name: campusdesk
+
+services:
+
+  mysql:
+    image: mysql:8.0.45
+    environment:
+      MYSQL_DATABASE: campusdesk_auth
+      MYSQL_ROOT_PASSWORD: "2005admin"
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'mysql --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --execute="SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+
+  mongodb:
+    image: mongo:7.0.45
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: "2005admin"
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--host", "127.0.0.1", "--username", "root", "--password", "2005admin", "--authenticationDatabase", "admin", "--eval", "quit(db.adminCommand({ping: 1}).ok ? 0 : 1)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+
+  configserver:
+    build: ./configserver
+    image: campusdesk-configserver:local
+    ports:
+      - "127.0.0.1:8888:8888"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  discovery:
+    build: ./discovery
+    image: campusdesk-discovery:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      EUREKA_INSTANCE_HOSTNAME: discovery
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8761:8761"
+    depends_on:
+      configserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  authentication:
+    build: ./authentication
+    image: campusdesk-authentication:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/campusdesk_auth"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "2005admin"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in PowerShell before running Docker Compose}"
+      EUREKA_INSTANCE_HOSTNAME: authentication
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  gateway:
+    build: ./gateway
+    image: campusdesk-gateway:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      EUREKA_INSTANCE_HOSTNAME: gateway
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      discovery:
+        condition: service_healthy
+      authentication:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8088/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  ticket:
+    build: ./ticket
+    image: campusdesk-ticket:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/campusdesk_tickets"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "2005admin"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET before running Docker Compose}"
+      EUREKA_INSTANCE_HOSTNAME: ticket
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "http://localhost:8082/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  knowledge:
+    build: ./knowledge
+    image: campusdesk-knowledge:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      SPRING_MONGODB_URI: "mongodb://root:2005admin@mongodb:27017/campusdesk_knowledge?authSource=admin"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET before running Docker Compose}"
+      EUREKA_INSTANCE_HOSTNAME: knowledge
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      configserver:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "http://localhost:8083/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    image: campusdesk-frontend:local
+    environment:
+      CONFIG_SERVER_URL: "http://configserver:8888"
+      GATEWAY_URL: "http://gateway:8088"
+      EUREKA_INSTANCE_HOSTNAME: frontend
+      EUREKA_INSTANCE_PREFERIPADDRESS: "false"
+    command:
+      - "--eureka.client.service-url.defaultZone=http://discovery:8761/eureka/"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      configserver:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "http://localhost:8080/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+
+volumes:
+  mysql-data:
+  mongo-data:

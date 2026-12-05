@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<section class="panel error-panel">
+<p class="small-label" th:text="|HTTP ${errorStatus ?: status ?: 500}|">
+</p>
+<h1 th:text="${(errorStatus ?: status) == 503 ? 'Service temporarily unavailable' : 'This request could not be completed'}">
+</h1>
+<p th:text="${errorMessage ?: 'The page may not exist, or you may not have permission to view it.'}">
+</p>
+<p class="muted">
+      If tickets are unavailable, published guides may still be available. If guides are unavailable, you can still follow your tickets.
+     </p>
+<div class="actions">
+<a class="btn btn-primary" th:href="@{/guides}">
+       Browse guides
+      </a>
+<a class="btn btn-outline-primary" th:href="@{/tickets}" th:if="${currentUser != null}">
+       Go to tickets
+      </a>
+</div>
+</section>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

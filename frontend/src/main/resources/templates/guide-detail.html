@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<p class="breadcrumb-text">
+<a th:href="@{/guides}">
+      Guides
+     </a>
+     /
+     <span th:text="${guide.category.label}">
+</span>
+</p>
+<h1 th:text="${guide.title}">
+</h1>
+<p class="page-description" th:text="${guide.summary}">
+</p>
+<div class="notice" th:if="${management and guide.status.name() == 'DRAFT'}"><h2 class="h3">Draft guide preview</h2><p>This guide is visible to support only.</p></div>
+<div class="notice warning" th:if="${management and guide.status.name() == 'PUBLISHED'}"><h2 class="h3">Unpublish before editing</h2><p>This guide is currently visible to learners. Return it to Draft before making changes.</p></div><div class="actions mb-4" th:if="${management}">
+<span th:replace="~{fragments :: badge(${guide.status})}">
+</span>
+<a class="btn btn-outline-primary" th:href="@{/manage/guides/{id}/edit(id=${guide.id})}" th:if="${guide.status.name() == 'DRAFT'}">
+      Edit guide
+     </a>
+<form method="post" th:action="${guide.status.name() == 'DRAFT'} ? @{/manage/guides/{id}/publish(id=${guide.id})} : @{/manage/guides/{id}/unpublish(id=${guide.id})}" th:attr="data-confirm-title=${guide.status.name() == 'PUBLISHED' ? 'Unpublish this guide?' : null},data-confirm-message=${guide.status.name() == 'PUBLISHED' ? 'Learners will no longer find this guide in searches or suggestions.' : null},data-confirm-label=${guide.status.name() == 'PUBLISHED' ? 'Unpublish' : null}">
+<input name="version" th:value="${guide.version}" type="hidden"/>
+<button class="btn btn-outline-primary" th:text="${guide.status.name() == 'DRAFT' ? 'Publish' : 'Unpublish'}" type="submit">
+</button>
+</form>
+</div>
+<section class="panel">
+<ol class="guide-steps">
+<li th:each="step : ${guide.steps}">
+<h2 class="h3" th:text="${step.title}">
+</h2>
+<p class="multiline" th:text="${step.instructions}">
+</p>
+</li>
+</ol>
+<a class="btn btn-outline-primary" th:href="${management} ? @{/manage/guides} : @{/guides}">
+      Back to guides
+     </a>
+</section>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

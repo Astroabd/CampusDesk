@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<article class="panel prose">
+<h1>
+      Legal information
+     </h1>
+<p>
+      CampusDesk is an educational project prepared by Abduljaleel for the Titre Professionnel Concepteur Développeur d’Applications. It is intended for local demonstration.
+     </p>
+<p>
+      There is no live educational organisation or hosting provider represented by the demo accounts. Before public deployment, the operator must complete the publisher, contact and hosting information appropriate to that deployment.
+     </p>
+<p th:if="${!#strings.isEmpty(contactEmail)}">
+      Contact:
+      <a th:href="|mailto:${contactEmail}|" th:text="${contactEmail}">
+</a>
+      .
+     </p>
+<p th:if="${#strings.isEmpty(contactEmail)}">
+      During this local demonstration, contact the project owner directly. An operational contact address must be configured before collecting real users’ data.
+     </p>
+<h2>
+      Third-party resources
+     </h2>
+<p>
+      The project uses Bootstrap, Spring and other open-source dependencies. Work Sans and Plus Jakarta Sans are supplied under their SIL Open Font Licenses, included with the source. The CampusDesk logo is self built from scratch.
+     </p>
+</article>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

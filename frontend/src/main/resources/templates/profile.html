@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<h1>
+     My profile
+    </h1>
+<p class="page-description">
+     View your account and update your display name.
+    </p>
+<form class="panel form-stack" method="post" th:action="@{/profile}" th:object="${profileRequest}">
+<div th:replace="~{fragments :: formErrors}">
+</div>
+<div class="row g-3">
+<div class="col-md-6">
+<label for="firstName">
+        First name
+       </label>
+<input autocomplete="given-name" class="form-control" id="firstName" maxlength="100" required="" th:errorclass="is-invalid" th:field="*{firstName}" th:attr="aria-invalid=${#fields.hasErrors('firstName')},aria-describedby=${#fields.hasErrors('firstName') ? 'firstName-error' : null}"/><p class="field-error" id="firstName-error" th:errors="*{firstName}" th:if="${#fields.hasErrors('firstName')}"></p>
+</div>
+<div class="col-md-6">
+<label for="lastName">
+        Last name
+       </label>
+<input autocomplete="family-name" class="form-control" id="lastName" maxlength="100" required="" th:errorclass="is-invalid" th:field="*{lastName}" th:attr="aria-invalid=${#fields.hasErrors('lastName')},aria-describedby=${#fields.hasErrors('lastName') ? 'lastName-error' : null}"/><p class="field-error" id="lastName-error" th:errors="*{lastName}" th:if="${#fields.hasErrors('lastName')}"></p>
+</div>
+</div>
+<div>
+<label for="email">
+       Email
+      </label>
+<input class="form-control" id="email" placeholder="Enter email address *" readonly="" th:value="${currentUser.user.email}" type="email"/>
+</div>
+<div>
+<p class="form-label">
+       Role
+      </p>
+<span class="status-badge" th:text="${currentUser.support ? 'Support' : 'Learner'}">
+</span>
+</div>
+<p class="muted small">
+      Your email address and role cannot be changed here.
+     </p>
+<p class="privacy-note">You can correct your name here. For access, correction or deletion requests concerning your other data, <a th:href="@{/privacy}">read the privacy information and contact the project owner</a>.</p>
+<div>
+<button class="btn btn-primary" type="submit">
+       Save name
+      </button>
+</div>
+</form>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

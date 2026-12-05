@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<p class="breadcrumb-text">
+<a th:href="@{/manage/guides}">
+      Manage guides
+     </a>
+     /
+     <span th:text="${editing ? 'Edit guide' : 'Create draft guide'}">
+</span>
+</p>
+<h1 th:text="${editing ? 'Edit guide' : 'Create draft guide'}">
+</h1>
+<p class="page-description">
+     Write clear instructions that learners can follow.
+    </p>
+<div class="meta-line"><span class="status-badge">Draft</span></div><form class="panel form-stack" data-guide-editor="" method="post" th:action="${editing} ? @{/manage/guides/{id}/edit(id=${guide.id})} : @{/manage/guides}" th:object="${guideRequest}">
+<input th:field="*{version}" type="hidden"/>
+<div th:replace="~{fragments :: formErrors}">
+</div>
+<div>
+<label for="title">
+       Title *
+      </label>
+<input class="form-control" id="title" maxlength="200" placeholder="Enter title *" required="" th:errorclass="is-invalid" th:field="*{title}" th:attr="aria-invalid=${#fields.hasErrors('title')},aria-describedby=${#fields.hasErrors('title') ? 'title-error' : null}"/><p class="field-error" id="title-error" th:errors="*{title}" th:if="${#fields.hasErrors('title')}"></p>
+</div>
+<div>
+<label for="summary">
+       Summary *
+      </label>
+<textarea class="form-control" id="summary" maxlength="2000" required="" rows="2" th:errorclass="is-invalid" th:field="*{summary}" th:attr="aria-invalid=${#fields.hasErrors('summary')},aria-describedby=${#fields.hasErrors('summary') ? 'summary-error' : null}"></textarea><p class="field-error" id="summary-error" th:errors="*{summary}" th:if="${#fields.hasErrors('summary')}"></p>
+</div>
+<div>
+<label for="category">
+       Category *
+      </label>
+<select class="form-select" id="category" required="" th:errorclass="is-invalid" th:field="*{category}" th:attr="aria-invalid=${#fields.hasErrors('category')},aria-describedby=${#fields.hasErrors('category') ? 'category-error' : null}">
+<option value="">
+        Choose a category
+       </option>
+<option th:each="c : ${categories}" th:text="${c.label}" th:value="${c}">
+</option>
+</select><p class="field-error" id="category-error" th:errors="*{category}" th:if="${#fields.hasErrors('category')}"></p>
+</div>
+<h2 class="h3">
+      Steps
+      <span class="small muted" data-step-count="">
+</span>
+</h2>
+<div data-step-list="">
+<fieldset class="step-editor" data-step="" th:each="step,stat : *{steps}">
+<legend th:text="|Step ${stat.index+1}|">
+</legend>
+<div>
+<label th:for="|step-title-${stat.index}|">
+         Heading *
+        </label>
+<input class="form-control" data-field="title" maxlength="200" placeholder="Enter value *" required="" th:errorclass="is-invalid" th:field="*{steps[__${stat.index}__].title}" th:id="|step-title-${stat.index}|" th:attr="aria-invalid=${#fields.hasErrors('steps[' + stat.index + '].title')},aria-describedby=${#fields.hasErrors('steps[' + stat.index + '].title') ? 'step-title-error-' + stat.index : null}"/>
+<p class="field-error" data-step-error="title" th:id="|step-title-error-${stat.index}|" th:errors="*{steps[__${stat.index}__].title}" th:if="${#fields.hasErrors('steps[' + stat.index + '].title')}"></p>
+</div>
+<div>
+<label th:for="|step-instructions-${stat.index}|">
+         Instructions *
+        </label>
+<textarea class="form-control" data-field="instructions" maxlength="5000" required="" rows="5" th:errorclass="is-invalid" th:field="*{steps[__${stat.index}__].instructions}" th:id="|step-instructions-${stat.index}|" th:attr="aria-invalid=${#fields.hasErrors('steps[' + stat.index + '].instructions')},aria-describedby=${#fields.hasErrors('steps[' + stat.index + '].instructions') ? 'step-instructions-error-' + stat.index : null}"></textarea>
+<p class="field-error" data-step-error="instructions" th:id="|step-instructions-error-${stat.index}|" th:errors="*{steps[__${stat.index}__].instructions}" th:if="${#fields.hasErrors('steps[' + stat.index + '].instructions')}"></p>
+</div>
+<div class="actions">
+<button class="btn btn-outline-primary" data-move="up" type="button">
+         Move up
+        </button>
+<button class="btn btn-outline-primary" data-move="down" type="button">
+         Move down
+        </button>
+<button class="btn btn-outline-danger" data-remove="" type="button">
+         Remove step
+        </button>
+</div>
+</fieldset>
+</div>
+<div>
+<button class="btn btn-outline-primary" data-add-step="" type="button">
+       + Add step
+      </button>
+</div>
+<p class="field-help">Keep 1–30 steps. Every step needs a heading and instructions.</p>
+<p aria-live="polite" class="visually-hidden" data-editor-status="" role="status">
+</p>
+<div class="actions">
+<button class="btn btn-primary" th:text="${editing ? 'Save changes' : 'Save draft'}" type="submit">
+</button>
+<a class="btn btn-outline-primary" th:href="@{/manage/guides}">
+       Cancel
+      </a>
+</div>
+</form>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

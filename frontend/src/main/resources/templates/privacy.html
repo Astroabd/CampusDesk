@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body>
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<header th:replace="~{fragments :: header}">
+</header>
+<div class="app-shell">
+<aside th:replace="~{fragments :: sidebar}">
+</aside>
+<main class="main-content" id="main" tabindex="-1">
+<div th:replace="~{fragments :: flash}">
+</div>
+<article class="panel prose">
+<h1>
+      Privacy information (RGPD)
+     </h1>
+<p>
+      This is a local student demonstration of CampusDesk. The supplied sample accounts and support requests are fictional.
+     </p>
+<h2>
+      Who manages this demonstration
+     </h2>
+<p>The project owner responsible for this demonstration is <span th:text="${controllerName}"></span>. For a privacy question or a request concerning your data, use the contact details below. A real deployment must identify its operating organisation and its legal basis for processing before collecting real users' data.</p>
+<h2>
+      Data and purpose
+     </h2>
+<p>
+      The application uses your first name, last name, email, password hash and role to manage your account and access rights. Ticket descriptions, solutions and status history support the handling of assistance requests. Guides contain instructions and their author’s account identifier.
+     </p>
+<p>
+      Enter only information needed to explain a technical problem. Never enter passwords, medical information, bank details or other sensitive personal information in tickets.
+     </p>
+<h2>
+      Access and protection
+     </h2>
+<p>
+      Learners can access their own tickets; Support can process tickets. Support can see requester names, and learners can see staff names on assignments and history. Other learners' names cannot be retrieved using the account name lookup. Only published guides are public. Passwords are hashed with BCrypt. The browser receives a functional session cookie; API JWTs are kept in the frontend’s server-side session.
+     </p>
+<h2>
+      Cookies and external requests
+     </h2>
+<p>
+      Only the session cookie needed for sign-in and form security is used. There is no advertising or audience-tracking cookie, and no optional cookie requiring a consent choice in this version. Fonts, the logo and stylesheets are served locally. Signing out invalidates your session; otherwise it ends according to the configured session/token expiry.
+     </p>
+<h2>
+      Storage and retention
+     </h2>
+<p>
+      Demo data is stored locally in Docker volumes until the project owner resets the demonstration. No automatic retention or account-erasure workflow is claimed. Before real deployment, the operator must identify the controller, document the lawful basis and retention periods, and implement the corresponding deletion procedures.
+     </p>
+<h2>
+      Your rights
+     </h2>
+<p>
+      You can view your account and correct your display name in My profile. Contact the project owner to request access, correction, deletion or restriction of demo personal data. Depending on the legal basis and circumstances, rights of objection and portability may also apply. Requests concerning a real deployment must be handled by its identified operator. You may also lodge a complaint with the CNIL at cnil.fr.
+     </p>
+<p th:if="${!#strings.isEmpty(contactEmail)}">
+      Contact:
+      <a th:href="|mailto:${contactEmail}|" th:text="${contactEmail}">
+</a>
+      .
+     </p>
+<p th:if="${#strings.isEmpty(contactEmail)}">
+      During this local demonstration, contact the project owner directly. An operational contact address must be configured before collecting real users’ data.
+     </p>
+<p>
+      Reference:
+      <a href="https://www.cnil.fr/fr/les-droits-pour-maitriser-vos-donnees-personnelles">
+       CNIL — personal data rights
+      </a>
+      .
+     </p>
+</article>
+</main>
+</div>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}">
+</script>
+<div th:replace="~{fragments :: dialogs}"></div></body>
+</html>

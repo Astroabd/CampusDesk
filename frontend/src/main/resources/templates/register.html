@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head}">
+</head>
+<body class="auth-page">
+<a class="skip-link" href="#main">
+   Skip to content
+  </a>
+<a aria-label="CampusDesk home" class="brand" th:href="@{/guides}">
+<img alt="CampusDesk" height="46" th:src="@{/images/campusdesk-logo.svg}" width="148"/>
+</a>
+<main class="auth-layout" id="main" tabindex="-1">
+<section class="welcome">
+<h1>
+     A little help.
+     <br/>
+     A clearer path.
+    </h1>
+<p>
+     Report a problem, follow its progress and find step-by-step guides — all in one place.
+    </p>
+<hr/>
+<ol>
+<li>
+      Tell us what happened
+     </li>
+<li>
+      Follow your request
+     </li>
+<li>
+      Get back to learning
+     </li>
+</ol>
+</section>
+<section class="panel auth-card">
+<h2>Create your account</h2>
+<p class="muted">Create a learner account to get support.</p>
+<form class="form-stack" method="post" th:action="@{/register}" th:object="${registerRequest}">
+<p class="field-help">All fields are required.</p>
+<div th:replace="~{fragments :: formErrors}">
+</div>
+<div class="row g-3">
+<div class="col-sm-6">
+<label for="firstName">
+        First name
+       </label>
+<input autocomplete="given-name" class="form-control" id="firstName" maxlength="100" required="" th:errorclass="is-invalid" th:field="*{firstName}" th:attr="aria-invalid=${#fields.hasErrors('firstName')},aria-describedby=${#fields.hasErrors('firstName') ? 'firstName-error' : null}"/><p class="field-error" id="firstName-error" th:errors="*{firstName}" th:if="${#fields.hasErrors('firstName')}"></p>
+</div>
+<div class="col-sm-6">
+<label for="lastName">
+        Last name
+       </label>
+<input autocomplete="family-name" class="form-control" id="lastName" maxlength="100" required="" th:errorclass="is-invalid" th:field="*{lastName}" th:attr="aria-invalid=${#fields.hasErrors('lastName')},aria-describedby=${#fields.hasErrors('lastName') ? 'lastName-error' : null}"/><p class="field-error" id="lastName-error" th:errors="*{lastName}" th:if="${#fields.hasErrors('lastName')}"></p>
+</div>
+</div>
+<div>
+<label for="email">
+       Email address
+      </label>
+<input autocomplete="email" class="form-control" id="email" maxlength="254" placeholder="Enter email address *" required="" th:errorclass="is-invalid" th:field="*{email}" type="email" th:attr="aria-invalid=${#fields.hasErrors('email')},aria-describedby=${#fields.hasErrors('email') ? 'email-error' : null}"/><p class="field-error" id="email-error" th:errors="*{email}" th:if="${#fields.hasErrors('email')}"></p>
+</div>
+<div>
+<label for="password">
+       Password
+      </label>
+<input autocomplete="new-password" class="form-control" id="password" maxlength="72" minlength="12" name="password" required="" type="password" th:attr="aria-invalid=${#fields.hasErrors('password')},aria-describedby=${#fields.hasErrors('password') ? 'password-help password-error' : 'password-help'}"/>
+<p class="field-error" id="password-error" th:errors="*{password}" th:if="${#fields.hasErrors('password')}"></p>
+<p class="field-help" id="password-help">
+       Use at least 12 characters. The maximum is 72 UTF-8 bytes; accented characters may use more than one byte.
+      </p>
+</div>
+<p class="small muted">
+      We use your account details to provide support. Read the
+      <a th:href="@{/privacy}">
+       privacy information
+      </a>
+      . Do not enter sensitive personal information.
+     </p>
+<button class="btn btn-primary w-100" type="submit">
+      Create account
+     </button>
+</form>
+<a th:href="@{/login}">
+     Already registered? Sign in
+    </a>
+<a class="small public-guides-link" th:href="@{/guides}">Browse public guides →</a></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script defer="" th:src="@{/js/app.js}"></script></body>
+</html>
